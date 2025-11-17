@@ -1,0 +1,1420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Revia - AI Recipe & Food Solution Platform</title>
+    <!-- Load Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Use Inter font family -->
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        
+        /* Custom CSS for file input */
+        .file-input-wrapper {
+            position: relative;
+            overflow: hidden;
+            display: inline-block;
+            width: 100%;
+            text-align: center;
+        }
+
+        .file-input-wrapper input[type=file] {
+            position: absolute;
+            top: 0;
+            left: 0;
+            margin: 0;
+            padding: 0;
+            font-size: 20px;
+            cursor: pointer;
+            opacity: 0;
+            filter: alpha(opacity=0);
+            height: 100%;
+            width: 100%;
+        }
+
+        /* Loading animation */
+        .loading-spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #10b981;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Fade in animation */
+        .fade-in {
+            animation: fadeIn 0.5s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        /* Image preview container styling */
+        #image-preview-container {
+            transition: all 0.3s ease;
+        }
+
+        #image-preview-container.has-image {
+            border-color: #10b981;
+            background-color: #f0fdf4;
+        }
+
+        /* Dark mode styles */
+        .dark-mode {
+            background-color: #1a202c;
+            color: #e2e8f0;
+        }
+
+        .dark-card {
+            background-color: #2d3748;
+            color: #e2e8f0;
+        }
+
+        .dark-header {
+            background-color: #2d3748;
+            color: #e2e8f0;
+        }
+
+        .dark-border {
+            border-color: #4a5568;
+        }
+
+        /* Gradient backgrounds */
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .gradient-bg-green {
+            background: linear-gradient(135deg, #10b981 0%, #047857 100%);
+        }
+
+        .gradient-bg-purple {
+            background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);
+        }
+
+        .gradient-bg-orange {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+        }
+
+        .gradient-text {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Floating animation */
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .floating {
+            animation: float 3s ease-in-out infinite;
+        }
+
+        /* Pulse animation */
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #10b981;
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #047857;
+        }
+
+        /* Dark mode scrollbar */
+        .dark-mode ::-webkit-scrollbar-track {
+            background: #2d3748;
+        }
+
+        .dark-mode ::-webkit-scrollbar-thumb {
+            background: #10b981;
+        }
+
+        .dark-mode ::-webkit-scrollbar-thumb:hover {
+            background: #34d399;
+        }
+
+        /* Settings panel */
+        .settings-panel {
+            transform: translateX(100%);
+            transition: transform 0.3s ease;
+        }
+
+        .settings-panel.open {
+            transform: translateX(0);
+        }
+
+        /* Bulleted list styling */
+        .ingredient-list {
+            list-style-type: none;
+            padding-left: 0;
+        }
+
+        .ingredient-list li {
+            position: relative;
+            padding-left: 1.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .ingredient-list li:before {
+            content: "•";
+            color: #10b981;
+            font-weight: bold;
+            position: absolute;
+            left: 0;
+        }
+
+        .dark-mode .ingredient-list li:before {
+            color: #34d399;
+        }
+
+        /* Manual input styling */
+        .manual-input-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        .manual-input-item input {
+            flex: 1;
+            padding: 8px 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            background: white;
+        }
+
+        .dark-mode .manual-input-item input {
+            background: #374151;
+            border-color: #4b5563;
+            color: white;
+        }
+
+        .remove-ingredient {
+            color: #ef4444;
+            cursor: pointer;
+            padding: 4px;
+        }
+
+        .remove-ingredient:hover {
+            color: #dc2626;
+        }
+
+        /* Checkbox styling */
+        .ingredient-checkbox {
+            accent-color: #10b981;
+            width: 18px;
+            height: 18px;
+            margin-right: 10px;
+        }
+
+        .dark-mode .ingredient-checkbox {
+            accent-color: #34d399;
+        }
+
+        .ingredient-item {
+            display: flex;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .dark-mode .ingredient-item {
+            border-bottom-color: #4b5563;
+        }
+
+        .ingredient-item:last-child {
+            border-bottom: none;
+        }
+
+        .ingredient-label {
+            flex: 1;
+            cursor: pointer;
+        }
+
+        .select-all-container {
+            display: flex;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid #e5e7eb;
+            margin-bottom: 8px;
+        }
+
+        .dark-mode .select-all-container {
+            border-bottom-color: #4b5563;
+        }
+    </style>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        'revia-green': '#10b981',
+                        'revia-dark': '#047857',
+                        'revia-light': '#f0fdf4',
+                        'revia-purple': '#8b5cf6',
+                        'revia-orange': '#f59e0b',
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-gradient-to-br from-blue-50 to-green-50 min-h-screen flex flex-col transition-colors duration-300 dark:from-gray-900 dark:to-gray-800">
+    <!-- Settings Panel -->
+    <div id="settings-panel" class="settings-panel fixed top-0 right-0 h-full w-80 bg-white dark:bg-gray-800 shadow-2xl z-50 p-6 overflow-y-auto">
+        <div class="flex justify-between items-center mb-8">
+            <h2 class="text-xl font-bold text-gray-800 dark:text-white">Settings</h2>
+            <button id="close-settings" class="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
+                <svg class="w-5 h-5 text-gray-600 dark:text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                </svg>
+            </button>
+        </div>
+        
+        <div class="space-y-6">
+            <div>
+                <h3 class="text-lg font-semibold text-gray-800 dark:text-white mb-3">Appearance</h3>
+                <div class="flex items-center justify-between p-4 bg-gray-50 dark:bg-gray-700 rounded-xl">
+                    <span class="text-gray-700 dark:text-gray-300">Dark Mode</span>
+                    <label class="relative inline-flex items-center cursor-pointer">
+                        <input type="checkbox" id="dark-mode-toggle" class="sr-only peer">
+                        <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer dark:bg-gray-600 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-gray-600 peer-checked:bg-revia-green"></div>
+                    </label>
+                </div>
+            </div>
+            
+            <div>
+                <h3 class="text-lg font-semibold text-gray-800 dark:text-white mb-3">Notifications</h3>
+                <div class="space-y-3">
+                    <div class="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
+                        <span class="text-gray-700 dark:text-gray-300">Recipe Suggestions</span>
+                        <input type="checkbox" class="rounded text-revia-green focus:ring-revia-green" checked>
+                    </div>
+                    <div class="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
+                        <span class="text-gray-700 dark:text-gray-300">Food Donation Updates</span>
+                        <input type="checkbox" class="rounded text-revia-green focus:ring-revia-green" checked>
+                    </div>
+                </div>
+            </div>
+            
+            <div>
+                <h3 class="text-lg font-semibold text-gray-800 dark:text-white mb-3">About Revia</h3>
+                <div class="p-4 bg-gradient-to-r from-revia-green to-revia-purple rounded-xl text-white">
+                    <p class="text-sm">Revia helps you transform ingredients into delicious recipes and reduce food waste with AI-powered technology.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Header / Branding -->
+    <header class="bg-white/80 backdrop-blur-sm shadow-md transition-colors duration-300 dark:bg-gray-800/80">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex justify-between items-center">
+            <a href="#" class="flex items-center space-x-2">
+                <!-- Animated SVG Icon for Revia Logo -->
+                <div class="floating">
+                    <svg class="w-8 h-8 text-revia-green" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 10h4.764a2 2 0 011.789 2.894l-3.5 7A2 2 0 0115.018 21H7.982a2 2 0 01-1.954-1.106l-3.5-7a2 2 0 011.79-2.894H10M20 17l-2.071-2.071M14 10l-2 2m0 0l-2-2m2 2V3" />
+                    </svg>
+                </div>
+                <span class="text-2xl font-bold text-gray-800 dark:text-white">Revia</span>
+            </a>
+            
+            <div class="flex items-center space-x-4">
+                <nav class="hidden md:flex space-x-4 text-gray-600 dark:text-gray-300">
+                    <a href="#" class="hover:text-revia-green transition duration-150 font-medium">Home</a>
+                    <a href="#demo" class="hover:text-revia-green transition duration-150 font-medium">Demo</a>
+                    <a href="#features" class="hover:text-revia-green transition duration-150 font-medium">Features</a>
+                </nav>
+                
+                <div class="flex items-center space-x-2">
+                    <button id="settings-button" class="p-2 rounded-full bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors duration-200">
+                        <svg class="w-5 h-5 text-gray-600 dark:text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                        </svg>
+                    </button>
+                    
+                    <button id="auth-status" class="text-xs font-semibold px-3 py-1.5 bg-gradient-to-r from-revia-green to-revia-purple rounded-full text-white shadow-sm">
+                        Active
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="flex-grow max-w-7xl mx-auto w-full p-4 sm:p-6 lg:p-8">
+        <!-- Hero Section -->
+        <section class="py-12 md:py-20 text-center">
+            <h1 class="text-4xl sm:text-6xl font-extrabold text-gray-800 dark:text-white mb-4 leading-tight">
+                Your AI-Powered <span class="gradient-text">Food Solution</span>
+            </h1>
+            <p class="text-lg sm:text-xl text-gray-600 dark:text-gray-300 mb-10 max-w-3xl mx-auto">
+                Transform your ingredients into delicious recipes or help reduce food waste with our intelligent platform.
+            </p>
+            
+            <!-- Stats Section -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-16 max-w-4xl mx-auto">
+                <div class="bg-white/70 dark:bg-gray-800/70 backdrop-blur-sm p-6 rounded-2xl shadow-lg transition-all duration-300 hover:shadow-xl border border-white/50 dark:border-gray-700/50">
+                    <div class="text-3xl font-bold text-revia-green mb-2">1000+</div>
+                    <div class="text-gray-600 dark:text-gray-300">Recipes Generated</div>
+                </div>
+                <div class="bg-white/70 dark:bg-gray-800/70 backdrop-blur-sm p-6 rounded-2xl shadow-lg transition-all duration-300 hover:shadow-xl border border-white/50 dark:border-gray-700/50">
+                    <div class="text-3xl font-bold text-revia-purple mb-2">500+</div>
+                    <div class="text-gray-600 dark:text-gray-300">Food Items Saved</div>
+                </div>
+                <div class="bg-white/70 dark:bg-gray-800/70 backdrop-blur-sm p-6 rounded-2xl shadow-lg transition-all duration-300 hover:shadow-xl border border-white/50 dark:border-gray-700/50">
+                    <div class="text-3xl font-bold text-revia-orange mb-2">95%</div>
+                    <div class="text-gray-600 dark:text-gray-300">User Satisfaction</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Demo Section -->
+        <section id="demo" class="flex flex-col items-center py-12 md:py-20">
+            <!-- Main App Card -->
+            <div class="w-full max-w-2xl bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm p-6 sm:p-8 rounded-2xl shadow-xl transition-all duration-300 border border-white/50 dark:border-gray-700/50">
+                
+                <!-- Step 1: Upload Image -->
+                <div id="upload-view" class="flex flex-col items-center space-y-6 fade-in">
+                    <h2 class="text-2xl font-bold text-gray-800 dark:text-white">Step 1: Identify Your Ingredients</h2>
+                    
+                    <!-- Image Preview Container -->
+                    <div id="image-preview-container" class="w-full h-64 border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-xl flex flex-col items-center justify-center bg-gray-50/50 dark:bg-gray-700/50 text-gray-500 dark:text-gray-400 overflow-hidden transition-all duration-300">
+                        <svg class="w-12 h-12 mb-3 text-gray-400 dark:text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                        </svg>
+                        <span id="preview-text" class="text-center px-4">Upload a photo of your ingredients or manually enter them below</span>
+                        <img id="image-preview" class="hidden w-full h-full object-cover" alt="Food preview"/>
+                    </div>
+                    
+                    <!-- File Input Wrapper -->
+                    <div class="file-input-wrapper mb-4">
+                        <button type="button" class="cursor-pointer inline-flex items-center px-6 py-3 border border-transparent text-base font-medium rounded-full shadow-lg text-white gradient-bg hover:opacity-90 transition duration-200 transform hover:scale-105">
+                            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                            </svg>
+                            Upload Food Image
+                        </button>
+                        <input type="file" id="food-image-input" accept="image/*" class="absolute top-0 left-0 w-full h-full opacity-0 cursor-pointer">
+                    </div>
+
+                    <!-- Manual Input Section -->
+                    <div class="w-full">
+                        <h3 class="text-lg font-semibold text-gray-700 dark:text-white mb-3">Or Enter Ingredients Manually:</h3>
+                        <div id="manual-input-container" class="space-y-2 mb-4">
+                            <div class="manual-input-item">
+                                <input type="text" placeholder="Enter ingredient (e.g., tomatoes, chicken, rice)" class="manual-ingredient-input">
+                                <button type="button" class="remove-ingredient hidden">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                        <button type="button" id="add-ingredient-btn" class="w-full px-4 py-2 text-sm border border-dashed border-gray-300 dark:border-gray-600 rounded-lg text-gray-600 dark:text-gray-400 hover:border-revia-green hover:text-revia-green transition duration-150">
+                            + Add Another Ingredient
+                        </button>
+                    </div>
+
+                    <button id="process-image-btn" class="hidden w-full max-w-sm px-6 py-3 border border-transparent text-base font-medium rounded-full shadow-md text-white bg-gradient-to-r from-revia-purple to-indigo-600 hover:opacity-90 transition duration-200 transform hover:scale-105">
+                        Analyze Image
+                    </button>
+
+                    <button id="use-manual-btn" class="w-full max-w-sm px-6 py-3 border border-transparent text-base font-medium rounded-full shadow-md text-white bg-gradient-to-r from-revia-green to-revia-dark hover:opacity-90 transition duration-200 transform hover:scale-105">
+                        Use Manual Ingredients
+                    </button>
+                </div>
+
+                <!-- Step 2: Results & Actions -->
+                <div id="results-view" class="hidden flex-col space-y-6 fade-in">
+                    <h2 class="text-2xl font-bold text-gray-800 dark:text-white">Step 2: Choose Your Action</h2>
+                    
+                    <div class="bg-gradient-to-r from-revia-green/10 to-revia-purple/10 dark:from-revia-green/20 dark:to-revia-purple/20 p-4 rounded-xl border border-revia-green/30 dark:border-revia-green/50">
+                        <div class="flex justify-between items-center mb-3">
+                            <h3 class="font-semibold text-gray-700 dark:text-white">Select Ingredients for Recipe:</h3>
+                            <button id="edit-ingredients-btn" class="text-sm text-revia-green hover:text-revia-dark dark:hover:text-revia-light transition duration-150">
+                                Edit
+                            </button>
+                        </div>
+                        <div id="ingredient-selection-container" class="max-h-60 overflow-y-auto">
+                            <!-- Ingredients with checkboxes will be injected here -->
+                        </div>
+                    </div>
+
+                    <!-- Confidence Indicator -->
+                    <div id="confidence-indicator" class="hidden bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-lg p-3">
+                        <div class="flex items-center">
+                            <svg class="w-5 h-5 text-yellow-600 dark:text-yellow-400 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L4.082 16.5c-.77.833.192 2.5 1.732 2.5z"></path>
+                            </svg>
+                            <span class="text-sm text-yellow-700 dark:text-yellow-300">
+                                AI detection confidence is low. Please verify ingredients are correct.
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <button id="generate-recipe-btn" class="p-4 rounded-xl text-white font-bold bg-gradient-to-r from-blue-500 to-indigo-600 hover:from-blue-600 hover:to-indigo-700 shadow-md transition duration-200 flex items-center justify-center space-x-2 transform hover:scale-[1.02]">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                            <span>Generate Recipes</span>
+                        </button>
+                        <button id="donate-food-btn" class="p-4 rounded-xl text-white font-bold gradient-bg-green hover:opacity-90 shadow-md transition duration-200 flex items-center justify-center space-x-2 transform hover:scale-[1.02]">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path></svg>
+                            <span>Donate Food</span>
+                        </button>
+                    </div>
+                    <button id="reset-btn" class="text-sm font-medium text-gray-500 dark:text-gray-400 hover:text-red-500 dark:hover:text-red-400 transition duration-150 flex items-center justify-center space-x-1">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                        </svg>
+                        <span>Start Over</span>
+                    </button>
+                </div>
+
+                <!-- Recipe Display Area -->
+                <div id="recipe-display" class="hidden mt-8 space-y-4 fade-in">
+                    <h2 class="text-2xl font-bold text-gray-800 dark:text-white border-b pb-2 dark:border-gray-600">Recipe Suggestions</h2>
+                    <!-- Recipes will be injected here -->
+                </div>
+            </div>
+
+            <!-- Global Message/Loading Indicator -->
+            <div id="status-message" class="mt-6 p-3 rounded-xl hidden text-center max-w-2xl w-full text-white font-medium shadow-lg"></div>
+        </section>
+
+        <!-- Features Section -->
+        <section id="features" class="py-12 md:py-20">
+            <h2 class="text-3xl font-bold text-gray-800 dark:text-white mb-12 text-center">Why Choose Revia?</h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <div class="bg-white/70 dark:bg-gray-800/70 backdrop-blur-sm p-6 rounded-2xl shadow-lg transition-all duration-300 hover:shadow-xl border border-white/50 dark:border-gray-700/50">
+                    <div class="w-12 h-12 rounded-full bg-gradient-to-r from-revia-green to-revia-purple flex items-center justify-center mb-4">
+                        <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"></path>
+                        </svg>
+                    </div>
+                    <h3 class="text-xl font-bold text-gray-800 dark:text-white mb-2">AI-Powered Recognition</h3>
+                    <p class="text-gray-600 dark:text-gray-300">Our advanced AI accurately identifies ingredients from your photos, saving you time and effort.</p>
+                </div>
+                
+                <div class="bg-white/70 dark:bg-gray-800/70 backdrop-blur-sm p-6 rounded-2xl shadow-lg transition-all duration-300 hover:shadow-xl border border-white/50 dark:border-gray-700/50">
+                    <div class="w-12 h-12 rounded-full bg-gradient-to-r from-revia-purple to-blue-500 flex items-center justify-center mb-4">
+                        <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                    </div>
+                    <h3 class="text-xl font-bold text-gray-800 dark:text-white mb-2">Instant Recipe Generation</h3>
+                    <p class="text-gray-600 dark:text-gray-300">Get personalized recipe suggestions based on your available ingredients in seconds.</p>
+                </div>
+                
+                <div class="bg-white/70 dark:bg-gray-800/70 backdrop-blur-sm p-6 rounded-2xl shadow-lg transition-all duration-300 hover:shadow-xl border border-white/50 dark:border-gray-700/50">
+                    <div class="w-12 h-12 rounded-full bg-gradient-to-r from-revia-orange to-yellow-500 flex items-center justify-center mb-4">
+                        <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path>
+                        </svg>
+                    </div>
+                    <h3 class="text-xl font-bold text-gray-800 dark:text-white mb-2">Reduce Food Waste</h3>
+                    <p class="text-gray-600 dark:text-gray-300">Help combat food waste by finding creative uses for ingredients that might otherwise go unused.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Testimonials Section -->
+        <section class="py-12 md:py-20">
+            <h2 class="text-3xl font-bold text-gray-800 dark:text-white mb-12 text-center">What Our Users Say</h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <div class="bg-white/70 dark:bg-gray-800/70 backdrop-blur-sm p-6 rounded-2xl shadow-lg transition-all duration-300 border border-white/50 dark:border-gray-700/50">
+                    <div class="flex items-center mb-4">
+                        <div class="w-12 h-12 rounded-full bg-gradient-to-r from-revia-green to-revia-purple flex items-center justify-center text-white font-bold mr-4">
+                            A
+                        </div>
+                        <div>
+                            <h4 class="font-bold text-gray-800 dark:text-white">Alex Johnson</h4>
+                            <p class="text-sm text-gray-500 dark:text-gray-400">Home Cook</p>
+                        </div>
+                    </div>
+                    <p class="text-gray-600 dark:text-gray-300 italic">"Revia has completely changed how I cook. I no longer waste food and always have creative recipe ideas!"</p>
+                </div>
+                
+                <div class="bg-white/70 dark:bg-gray-800/70 backdrop-blur-sm p-6 rounded-2xl shadow-lg transition-all duration-300 border border-white/50 dark:border-gray-700/50">
+                    <div class="flex items-center mb-4">
+                        <div class="w-12 h-12 rounded-full bg-gradient-to-r from-revia-purple to-blue-500 flex items-center justify-center text-white font-bold mr-4">
+                            S
+                        </div>
+                        <div>
+                            <h4 class="font-bold text-gray-800 dark:text-white">Sarah Miller</h4>
+                            <p class="text-sm text-gray-500 dark:text-gray-400">Food Blogger</p>
+                        </div>
+                    </div>
+                    <p class="text-gray-600 dark:text-gray-300 italic">"The AI recognition is incredibly accurate. It's like having a personal chef who knows exactly what's in my fridge!"</p>
+                </div>
+                
+                <div class="bg-white/70 dark:bg-gray-800/70 backdrop-blur-sm p-6 rounded-2xl shadow-lg transition-all duration-300 border border-white/50 dark:border-gray-700/50">
+                    <div class="flex items-center mb-4">
+                        <div class="w-12 h-12 rounded-full bg-gradient-to-r from-revia-orange to-yellow-500 flex items-center justify-center text-white font-bold mr-4">
+                            M
+                        </div>
+                        <div>
+                            <h4 class="font-bold text-gray-800 dark:text-white">Michael Chen</h4>
+                            <p class="text-sm text-gray-500 dark:text-gray-400">Student</p>
+                        </div>
+                    </div>
+                    <p class="text-gray-600 dark:text-gray-300 italic">"As a student on a budget, Revia helps me make the most of my groceries. The recipes are easy and delicious!"</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm border-t border-gray-200/50 dark:border-gray-700/50 py-8 mt-12 transition-colors duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row justify-between items-center">
+                <div class="flex items-center space-x-2 mb-4 md:mb-0">
+                    <svg class="w-6 h-6 text-revia-green" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 10h4.764a2 2 0 011.789 2.894l-3.5 7A2 2 0 0115.018 21H7.982a2 2 0 01-1.954-1.106l-3.5-7a2 2 0 011.79-2.894H10M20 17l-2.071-2.071M14 10l-2 2m0 0l-2-2m2 2V3" />
+                    </svg>
+                    <span class="text-xl font-bold text-gray-800 dark:text-white">Revia</span>
+                </div>
+                <div class="text-gray-600 dark:text-gray-300 text-center md:text-right">
+                    <p>&copy; 2023 Revia. All rights reserved.</p>
+                    <p class="text-sm mt-1">Transforming food experiences with AI</p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Donation Modal (Custom Dialog) -->
+    <div id="donation-modal" class="hidden fixed inset-0 bg-gray-900/80 backdrop-blur-sm z-40 flex items-center justify-center p-4" aria-modal="true">
+        <div class="bg-white dark:bg-gray-800 rounded-2xl p-6 w-full max-w-lg shadow-2xl space-y-4 border border-white/20 dark:border-gray-700/20">
+            <h3 class="text-2xl font-bold text-revia-dark dark:text-revia-green">Confirm Donation</h3>
+            <p class="text-gray-600 dark:text-gray-300">You are about to donate the following items:</p>
+            <div id="modal-food-items" class="font-mono text-sm bg-gray-100 dark:bg-gray-700 p-3 rounded-lg">
+                <!-- Food items will be injected here as a bulleted list -->
+            </div>
+
+            <form id="donation-form" class="space-y-4">
+                <div>
+                    <label for="quantity-input" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Approx. Quantity (e.g., 5 lbs, Large Box)</label>
+                    <input type="text" id="quantity-input" required class="mt-1 block w-full rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white shadow-sm focus:border-revia-green focus:ring-revia-green p-2 border">
+                </div>
+                <div>
+                    <label for="location-input" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Your Location (e.g., City, State)</label>
+                    <input type="text" id="location-input" required value="San Francisco, CA" class="mt-1 block w-full rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white shadow-sm focus:border-revia-green focus:ring-revia-green p-2 border">
+                </div>
+
+                <div class="flex justify-end space-x-3 pt-4">
+                    <button type="button" id="cancel-donation-btn" class="px-4 py-2 text-sm font-medium border border-gray-300 dark:border-gray-600 rounded-full text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 transition duration-150">
+                        Cancel
+                    </button>
+                    <button type="submit" class="px-6 py-2 text-sm font-medium rounded-full text-white gradient-bg-green hover:opacity-90 transition duration-150 transform hover:scale-105">
+                        Confirm & Schedule Pickup
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Edit Ingredients Modal -->
+    <div id="edit-ingredients-modal" class="hidden fixed inset-0 bg-gray-900/80 backdrop-blur-sm z-40 flex items-center justify-center p-4" aria-modal="true">
+        <div class="bg-white dark:bg-gray-800 rounded-2xl p-6 w-full max-w-lg shadow-2xl space-y-4 border border-white/20 dark:border-gray-700/20">
+            <h3 class="text-2xl font-bold text-gray-800 dark:text-white">Edit Ingredients</h3>
+            <p class="text-gray-600 dark:text-gray-300">Add, remove, or modify your ingredients:</p>
+            
+            <div id="edit-ingredients-container" class="space-y-2 max-h-60 overflow-y-auto">
+                <!-- Ingredients will be injected here for editing -->
+            </div>
+            
+            <button type="button" id="add-new-ingredient-btn" class="w-full px-4 py-2 text-sm border border-dashed border-gray-300 dark:border-gray-600 rounded-lg text-gray-600 dark:text-gray-400 hover:border-revia-green hover:text-revia-green transition duration-150">
+                + Add New Ingredient
+            </button>
+
+            <div class="flex justify-end space-x-3 pt-4">
+                <button type="button" id="cancel-edit-btn" class="px-4 py-2 text-sm font-medium border border-gray-300 dark:border-gray-600 rounded-full text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 transition duration-150">
+                    Cancel
+                </button>
+                <button type="button" id="save-ingredients-btn" class="px-6 py-2 text-sm font-medium rounded-full text-white bg-gradient-to-r from-revia-green to-revia-dark hover:opacity-90 transition duration-150 transform hover:scale-105">
+                    Save Changes
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript/API Logic Block -->
+    <script>
+        // UI Elements
+        const ui = {
+            uploadView: document.getElementById('upload-view'),
+            resultsView: document.getElementById('results-view'),
+            imageInput: document.getElementById('food-image-input'),
+            imagePreview: document.getElementById('image-preview'),
+            previewText: document.getElementById('preview-text'),
+            previewContainer: document.getElementById('image-preview-container'),
+            processBtn: document.getElementById('process-image-btn'),
+            useManualBtn: document.getElementById('use-manual-btn'),
+            generateRecipeBtn: document.getElementById('generate-recipe-btn'),
+            donateFoodBtn: document.getElementById('donate-food-btn'),
+            resetBtn: document.getElementById('reset-btn'),
+            ingredientSelectionContainer: document.getElementById('ingredient-selection-container'),
+            recipeDisplay: document.getElementById('recipe-display'),
+            statusMessage: document.getElementById('status-message'),
+            donationModal: document.getElementById('donation-modal'),
+            modalFoodItems: document.getElementById('modal-food-items'),
+            donationForm: document.getElementById('donation-form'),
+            cancelDonationBtn: document.getElementById('cancel-donation-btn'),
+            manualInputContainer: document.getElementById('manual-input-container'),
+            addIngredientBtn: document.getElementById('add-ingredient-btn'),
+            editIngredientsBtn: document.getElementById('edit-ingredients-btn'),
+            editIngredientsModal: document.getElementById('edit-ingredients-modal'),
+            editIngredientsContainer: document.getElementById('edit-ingredients-container'),
+            addNewIngredientBtn: document.getElementById('add-new-ingredient-btn'),
+            cancelEditBtn: document.getElementById('cancel-edit-btn'),
+            saveIngredientsBtn: document.getElementById('save-ingredients-btn'),
+            confidenceIndicator: document.getElementById('confidence-indicator'),
+            settingsButton: document.getElementById('settings-button'),
+            settingsPanel: document.getElementById('settings-panel'),
+            closeSettings: document.getElementById('close-settings'),
+            darkModeToggle: document.getElementById('dark-mode-toggle')
+        };
+
+        // Global variables
+        let detectedIngredients = [];
+        let selectedIngredients = [];
+        let isManualMode = false;
+        const apiKey = "AIzaSyCwlWMBH0N2xQwmbHcFXXICQ3vGXR1wi24"; // Your Gemini API key
+
+        // --- Utility Functions ---
+
+        /**
+         * Shows a global status message.
+         * @param {string} message - The message to display.
+         * @param {string} type - 'loading', 'success', or 'error'.
+         */
+        const setStatus = (message, type) => {
+            ui.statusMessage.textContent = message;
+            ui.statusMessage.className = 'mt-6 p-3 rounded-xl text-center max-w-2xl w-full text-white font-medium shadow-lg fade-in';
+            ui.statusMessage.classList.remove('hidden');
+
+            // Add loading spinner for loading messages
+            if (type === 'loading') {
+                ui.statusMessage.innerHTML = '<div class="loading-spinner mb-2"></div>' + message;
+            }
+
+            switch (type) {
+                case 'loading':
+                    ui.statusMessage.classList.add('bg-blue-500');
+                    break;
+                case 'success':
+                    ui.statusMessage.classList.add('bg-revia-green');
+                    break;
+                case 'error':
+                    ui.statusMessage.classList.add('bg-red-500');
+                    break;
+                default:
+                    ui.statusMessage.classList.add('bg-gray-500');
+            }
+        };
+
+        const hideStatus = () => {
+            ui.statusMessage.classList.add('hidden');
+        };
+
+        /**
+         * Converts a File object to a Base64 string.
+         * @param {File} file - The image file.
+         * @returns {Promise<string>} Base64 data string.
+         */
+        const fileToBase64 = (file) => {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => resolve(reader.result.split(',')[1]);
+                reader.onerror = error => reject(error);
+                reader.readAsDataURL(file);
+            });
+        };
+
+        /**
+         * Exponential backoff for API calls.
+         */
+        async function fetchWithRetry(url, options, maxRetries = 3) {
+            for (let attempt = 0; attempt < maxRetries; attempt++) {
+                try {
+                    const response = await fetch(url, options);
+                    if (!response.ok) {
+                        if (response.status === 429 && attempt < maxRetries - 1) {
+                            const delay = Math.pow(2, attempt) * 1000 + Math.random() * 1000;
+                            console.warn('Rate limit hit. Retrying in ' + (delay / 1000) + 's...');
+                            await new Promise(resolve => setTimeout(resolve, delay));
+                            continue;
+                        }
+                        throw new Error('HTTP error! status: ' + response.status);
+                    }
+                    return response;
+                } catch (error) {
+                    if (attempt === maxRetries - 1) {
+                        throw error;
+                    }
+                    const delay = Math.pow(2, attempt) * 1000 + Math.random() * 1000;
+                    console.error('Fetch attempt ' + (attempt + 1) + ' failed. Retrying in ' + (delay / 1000) + 's...', error);
+                    await new Promise(resolve => setTimeout(resolve, delay));
+                }
+            }
+        }
+
+        // --- UI State Management ---
+
+        const showView = (viewId) => {
+            ui.uploadView.classList.add('hidden');
+            ui.resultsView.classList.add('hidden');
+            ui.recipeDisplay.classList.add('hidden');
+            
+            if (viewId === 'upload') {
+                ui.uploadView.classList.remove('hidden');
+            } else if (viewId === 'results') {
+                ui.resultsView.classList.remove('hidden');
+            }
+        };
+
+        const previewImage = () => {
+            const file = ui.imageInput.files[0];
+            console.log("File selected:", file);
+            
+            if (file) {
+                // Validate file type
+                if (!file.type.startsWith('image/')) {
+                    setStatus("Please select a valid image file.", 'error');
+                    ui.imageInput.value = '';
+                    return;
+                }
+                
+                // Validate file size (max 5MB)
+                if (file.size > 5 * 1024 * 1024) {
+                    setStatus("Image size should be less than 5MB.", 'error');
+                    ui.imageInput.value = '';
+                    return;
+                }
+                
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    console.log("FileReader loaded successfully");
+                    ui.imagePreview.src = e.target.result;
+                    ui.imagePreview.classList.remove('hidden');
+                    ui.previewText.classList.add('hidden');
+                    ui.previewContainer.classList.add('has-image');
+                    ui.processBtn.classList.remove('hidden');
+                    setStatus("Image uploaded successfully! Click 'Analyze Image' to identify ingredients.", 'success');
+                };
+                reader.onerror = (error) => {
+                    console.error("FileReader error:", error);
+                    setStatus("Error reading the image file. Please try another image.", 'error');
+                };
+                reader.readAsDataURL(file);
+            } else {
+                ui.imagePreview.classList.add('hidden');
+                ui.previewText.classList.remove('hidden');
+                ui.previewContainer.classList.remove('has-image');
+                ui.processBtn.classList.add('hidden');
+            }
+        };
+
+        // --- Settings Panel Functions ---
+        const openSettings = () => {
+            ui.settingsPanel.classList.add('open');
+        };
+
+        const closeSettings = () => {
+            ui.settingsPanel.classList.remove('open');
+        };
+
+        // --- Dark Mode Toggle ---
+        const toggleDarkMode = () => {
+            const html = document.documentElement;
+            html.classList.toggle('dark');
+            
+            if (html.classList.contains('dark')) {
+                localStorage.setItem('darkMode', 'enabled');
+            } else {
+                localStorage.setItem('darkMode', 'disabled');
+            }
+        };
+
+        // Check for saved dark mode preference
+        if (localStorage.getItem('darkMode') === 'enabled') {
+            document.documentElement.classList.add('dark');
+            ui.darkModeToggle.checked = true;
+        } else {
+            document.documentElement.classList.remove('dark');
+            ui.darkModeToggle.checked = false;
+        }
+
+        // --- Manual Input Management ---
+
+        const addManualInputField = () => {
+            const inputDiv = document.createElement('div');
+            inputDiv.className = 'manual-input-item';
+            inputDiv.innerHTML = `
+                <input type="text" placeholder="Enter ingredient (e.g., tomatoes, chicken, rice)" class="manual-ingredient-input">
+                <button type="button" class="remove-ingredient">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            `;
+            
+            ui.manualInputContainer.appendChild(inputDiv);
+            
+            // Add event listener to remove button
+            const removeBtn = inputDiv.querySelector('.remove-ingredient');
+            removeBtn.addEventListener('click', () => {
+                if (ui.manualInputContainer.children.length > 1) {
+                    inputDiv.remove();
+                }
+            });
+            
+            // Focus the new input
+            const input = inputDiv.querySelector('input');
+            input.focus();
+        };
+
+        const getManualIngredients = () => {
+            const inputs = ui.manualInputContainer.querySelectorAll('.manual-ingredient-input');
+            const ingredients = [];
+            
+            inputs.forEach(input => {
+                const value = input.value.trim();
+                if (value) {
+                    ingredients.push(value);
+                }
+            });
+            
+            return ingredients;
+        };
+
+        // --- Ingredient Selection Management ---
+
+        /**
+         * Display ingredients with checkboxes for selection
+         */
+        const displayIngredientsWithCheckboxes = (ingredients) => {
+            // Reset selected ingredients
+            selectedIngredients = [...ingredients];
+            
+            // Create select all checkbox
+            const selectAllHtml = `
+                <div class="select-all-container">
+                    <input type="checkbox" id="select-all-ingredients" class="ingredient-checkbox" checked>
+                    <label for="select-all-ingredients" class="ingredient-label font-semibold text-gray-700 dark:text-gray-200">Select All</label>
+                </div>
+            `;
+            
+            // Create ingredient checkboxes - FIXED: Added proper dark mode text colors
+            const ingredientsHtml = ingredients.map((ingredient, index) => `
+                <div class="ingredient-item">
+                    <input type="checkbox" id="ingredient-${index}" class="ingredient-checkbox" checked data-ingredient="${ingredient}">
+                    <label for="ingredient-${index}" class="ingredient-label text-gray-700 dark:text-gray-200">${ingredient}</label>
+                </div>
+            `).join('');
+            
+            ui.ingredientSelectionContainer.innerHTML = selectAllHtml + ingredientsHtml;
+            
+            // Add event listeners
+            const selectAllCheckbox = document.getElementById('select-all-ingredients');
+            const ingredientCheckboxes = ui.ingredientSelectionContainer.querySelectorAll('input[type="checkbox"]:not(#select-all-ingredients)');
+            
+            // Select all functionality
+            selectAllCheckbox.addEventListener('change', (e) => {
+                const isChecked = e.target.checked;
+                ingredientCheckboxes.forEach(checkbox => {
+                    checkbox.checked = isChecked;
+                    updateSelectedIngredients(checkbox);
+                });
+            });
+            
+            // Individual checkbox functionality
+            ingredientCheckboxes.forEach(checkbox => {
+                checkbox.addEventListener('change', (e) => {
+                    updateSelectedIngredients(e.target);
+                    
+                    // Update select all checkbox state
+                    const allChecked = Array.from(ingredientCheckboxes).every(cb => cb.checked);
+                    selectAllCheckbox.checked = allChecked;
+                    selectAllCheckbox.indeterminate = !allChecked && Array.from(ingredientCheckboxes).some(cb => cb.checked);
+                });
+            });
+        };
+
+        /**
+         * Update selected ingredients based on checkbox state
+         */
+        const updateSelectedIngredients = (checkbox) => {
+            const ingredient = checkbox.dataset.ingredient;
+            
+            if (checkbox.checked) {
+                if (!selectedIngredients.includes(ingredient)) {
+                    selectedIngredients.push(ingredient);
+                }
+            } else {
+                const index = selectedIngredients.indexOf(ingredient);
+                if (index > -1) {
+                    selectedIngredients.splice(index, 1);
+                }
+            }
+        };
+
+        // --- Core AI Logic ---
+
+        /**
+         * Step 1: Call Gemini Vision to detect food items with improved prompt.
+         */
+        const detectFood = async (base64Image) => {
+            const userPrompt = `Analyze this food image carefully and identify visible food items.
+For prepared dishes like pizza, pasta, soup, salad, etc., identify them as the complete dish name.
+For raw/individual ingredients like vegetables, fruits, meats, grains, etc., identify them individually.
+ONLY return a comma-separated list of food items you can clearly identify.
+If unsure about an item, don't include it.
+Format: item1, item2, item3
+
+Examples:
+- If you see a pizza, return "pizza" not "dough, cheese, tomato sauce"
+- If you see a fruit salad, return "fruit salad" not "apple, banana, orange"
+- If you see raw tomatoes and onions, return "tomatoes, onions"
+- If you see a sandwich, return "sandwich" not "bread, lettuce, meat"`;
+
+          const apiUrl = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=' + apiKey;
+            const payload = {
+                contents: [
+                    {
+                        parts: [
+                            { text: userPrompt },
+                            {
+                                inline_data: {
+                                    mime_type: ui.imageInput.files[0].type,
+                                    data: base64Image
+                                }
+                            }
+                        ]
+                    }
+                ],
+            };
+
+            try {
+                const response = await fetchWithRetry(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                const result = await response.json();
+                const text = result.candidates?.[0]?.content?.parts?.[0]?.text;
+
+                if (text) {
+                    // Parse the response more carefully
+                    const items = text.split(',')
+                                      .map(item => item.trim())
+                                      .filter(item => {
+                                          // Filter out non-food items and uncertain identifications
+                                          const lowerItem = item.toLowerCase();
+                                          return item.length > 0 && 
+                                                 !lowerItem.includes('not sure') &&
+                                                 !lowerItem.includes('uncertain') &&
+                                                 !lowerItem.includes('cannot') &&
+                                                 !lowerItem.includes('unable') &&
+                                                 !/(plate|bowl|container|background|table)/.test(lowerItem);
+                                      });
+
+                    console.log("Detected items:", items);
+                    return items;
+                } else {
+                    console.error("Gemini Vision response structure invalid:", result);
+                    throw new Error("AI couldn't clearly identify food items in this image. Please try manual input.");
+                }
+
+            } catch (error) {
+                console.error("Gemini Vision API Error:", error);
+                throw new Error("Food detection failed: " + error.message);
+            }
+        };
+
+        /**
+         * Step 2: Call Gemini Text to generate recipes based on ingredients.
+         */
+        const generateRecipes = async (ingredients) => {
+            const ingredientsList = ingredients.join(', ');
+            const systemPrompt = `You are an expert culinary AI. Generate three simple, practical recipes using the provided ingredients. 
+            Each recipe should be realistic and use most of the provided ingredients.
+            Return ONLY valid JSON format with this exact structure:
+            [
+                {
+                    "recipeName": "Recipe Name",
+                    "description": "Brief description",
+                    "ingredientsRequired": ["ingredient 1", "ingredient 2"],
+                    "steps": ["Step 1", "Step 2"]
+                }
+            ]`;
+
+            const userQuery = `Generate 3 diverse, practical recipes using these ingredients: ${ingredientsList}. 
+Include a mix of Indian dishes and international cuisine.
+Make recipes that can be prepared quickly with common cooking techniques.
+Focus on realistic recipes that use most of these available ingredients.
+Ensure the recipes are practical for home cooking with clear, simple steps.`;
+
+            const apiUrl = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-pro:generateContent?key=' + apiKey;
+
+            const payload = {
+                contents: [{ parts: [{ text: userQuery }] }],
+                generationConfig: {
+                    temperature: 0.7,
+                    topK: 40,
+                    topP: 0.95,
+                    maxOutputTokens: 2048,
+                }
+            };
+
+            try {
+                const response = await fetchWithRetry(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                const result = await response.json();
+                const text = result.candidates?.[0]?.content?.parts?.[0]?.text;
+
+                if (text) {
+                    // Try to extract JSON from the response
+                    const jsonMatch = text.match(/\[[\s\S]*\]/);
+                    if (jsonMatch) {
+                        return JSON.parse(jsonMatch[0]);
+                    } else {
+                        // Fallback: create simple recipes manually
+                        return createFallbackRecipes(ingredients);
+                    }
+                } else {
+                    console.error("Gemini Text response structure invalid:", result);
+                    return createFallbackRecipes(ingredients);
+                }
+
+            } catch (error) {
+                console.error("Generate Recipe Error:", error);
+                return createFallbackRecipes(ingredients);
+            }
+        };
+
+        // Fallback recipe generation
+        const createFallbackRecipes = (ingredients) => {
+            const recipes = [
+                {
+                    recipeName: "Simple " + ingredients[0] + " Dish",
+                    description: "A quick and easy preparation using your available ingredients",
+                    ingredientsRequired: ingredients.slice(0, 4),
+                    steps: [
+                        "Prepare all your ingredients by washing and cutting as needed",
+                        "Heat oil in a pan over medium heat",
+                        "Cook the main ingredients until tender",
+                        "Season with salt, pepper, and your preferred spices",
+                        "Serve hot and enjoy!"
+                    ]
+                },
+                {
+                    recipeName: ingredients.join(' ') + " Mix",
+                    description: "A creative combination of your ingredients",
+                    ingredientsRequired: ingredients,
+                    steps: [
+                        "Combine all ingredients in a mixing bowl",
+                        "Mix well and adjust seasoning",
+                        "Cook according to your preference (saute, bake, or steam)",
+                        "Garnish with fresh herbs if available",
+                        "Serve immediately"
+                    ]
+                },
+                {
+                    recipeName: "Quick " + ingredients[0] + " Recipe",
+                    description: "Fast and delicious meal preparation",
+                    ingredientsRequired: ingredients.slice(0, 3),
+                    steps: [
+                        "Prepare your ingredients",
+                        "Follow basic cooking techniques for each ingredient",
+                        "Combine everything at the end",
+                        "Taste and adjust seasoning",
+                        "Plate and serve warm"
+                    ]
+                }
+            ];
+            return recipes;
+        };
+
+        // --- Event Handlers ---
+
+        const handleProcessImage = async () => {
+            const file = ui.imageInput.files[0];
+            if (!file) {
+                setStatus("Please select an image first.", 'error');
+                return;
+            }
+
+            // Reset state
+            detectedIngredients = [];
+            selectedIngredients = [];
+            ui.recipeDisplay.innerHTML = '';
+            isManualMode = false;
+
+            try {
+                setStatus("AI is carefully analyzing your food items...", 'loading');
+                const base64Image = await fileToBase64(file);
+
+                const items = await detectFood(base64Image);
+                if (items.length === 0) {
+                    throw new Error("No clear food items were detected. Try manual input for better accuracy.");
+                }
+                detectedIngredients = items;
+
+                // Display ingredients with checkboxes
+                displayIngredientsWithCheckboxes(items);
+                
+                showView('results');
+                hideStatus();
+                setStatus("Found " + items.length + " potential ingredients! Please verify they are correct.", 'success');
+                
+                // Show confidence warning for AI detection
+                if (items.length < 3) {
+                    ui.confidenceIndicator.classList.remove('hidden');
+                } else {
+                    ui.confidenceIndicator.classList.add('hidden');
+                }
+
+            } catch (error) {
+                console.error("Process Image Error:", error);
+                setStatus(error.message, 'error');
+                // Don't go back to upload view, let user try manual input
+            }
+        };
+
+        const handleManualInput = () => {
+            const ingredients = getManualIngredients();
+            if (ingredients.length === 0) {
+                setStatus("Please enter at least one ingredient.", 'error');
+                return;
+            }
+
+            detectedIngredients = ingredients;
+            isManualMode = true;
+            
+            // Display ingredients with checkboxes
+            displayIngredientsWithCheckboxes(ingredients);
+            
+            showView('results');
+            hideStatus();
+            setStatus("Using " + ingredients.length + " manually entered ingredients.", 'success');
+            
+            // Hide confidence warning for manual input
+            ui.confidenceIndicator.classList.add('hidden');
+        };
+
+        const handleGenerateRecipe = async () => {
+            if (selectedIngredients.length === 0) {
+                setStatus("Please select at least one ingredient to generate recipes.", 'error');
+                return;
+            }
+
+            ui.recipeDisplay.innerHTML = '';
+            ui.recipeDisplay.classList.remove('hidden');
+
+            try {
+                setStatus("Generating delicious recipe ideas...", 'loading');
+                const recipes = await generateRecipes(selectedIngredients);
+
+                if (recipes && recipes.length > 0) {
+                    // FIXED: Added proper dark mode text colors for recipe display
+                    const recipeHtml = recipes.map((recipe, index) => {
+                        return `
+                        <div class="bg-white/70 dark:bg-gray-800/70 backdrop-blur-sm p-6 rounded-xl shadow-md border-t-4 border-blue-500 transition-all duration-300 hover:shadow-lg fade-in border border-white/50 dark:border-gray-700/50">
+                            <h3 class="text-xl font-bold text-gray-800 dark:text-white mb-2">${index + 1}. ${recipe.recipeName}</h3>
+                            <p class="text-gray-600 dark:text-gray-300 italic mb-4">${recipe.description}</p>
+                            
+                            <div class="space-y-4">
+                                <div>
+                                    <p class="font-semibold text-gray-700 dark:text-white">Ingredients:</p>
+                                    <ul class="ingredient-list text-sm text-gray-600 dark:text-gray-300 pl-4">
+                                        ${recipe.ingredientsRequired.map(ing => '<li>' + ing + '</li>').join('')}
+                                    </ul>
+                                </div>
+                                
+                                <div>
+                                    <p class="font-semibold text-gray-700 dark:text-white">Preparation Steps:</p>
+                                    <ol class="list-decimal list-inside text-sm text-gray-600 dark:text-gray-300 pl-4 space-y-1">
+                                        ${recipe.steps.map((step, i) => '<li>' + step + '</li>').join('')}
+                                    </ol>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    }).join('');
+
+                    ui.recipeDisplay.innerHTML = recipeHtml;
+                    setStatus("Recipes generated successfully! Scroll to view them.", 'success');
+                } else {
+                    setStatus("Couldn't generate recipes. Please try different ingredients.", 'error');
+                }
+
+            } catch (error) {
+                console.error("Generate Recipe Error:", error);
+                setStatus("Error generating recipes. Please try again.", 'error');
+            }
+        };
+
+        const handleDonateFood = () => {
+            if (selectedIngredients.length === 0) {
+                setStatus("Please select at least one ingredient to donate.", 'error');
+                return;
+            }
+            
+            // Display selected ingredients as a bulleted list in the modal
+            ui.modalFoodItems.innerHTML = '<ul class="ingredient-list">' + selectedIngredients.map(item => '<li>' + item + '</li>').join('') + '</ul>';
+            ui.donationModal.classList.remove('hidden');
+        };
+
+        const handleReset = () => {
+            detectedIngredients = [];
+            selectedIngredients = [];
+            ui.imageInput.value = '';
+            ui.imagePreview.src = '';
+            ui.imagePreview.classList.add('hidden');
+            ui.previewText.classList.remove('hidden');
+            ui.previewContainer.classList.remove('has-image');
+            ui.processBtn.classList.add('hidden');
+            ui.ingredientSelectionContainer.innerHTML = '';
+            ui.recipeDisplay.innerHTML = '';
+            
+            // Reset manual inputs
+            ui.manualInputContainer.innerHTML = `
+                <div class="manual-input-item">
+                    <input type="text" placeholder="Enter ingredient (e.g., tomatoes, chicken, rice)" class="manual-ingredient-input">
+                    <button type="button" class="remove-ingredient hidden">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                        </svg>
+                    </button>
+                </div>
+            `;
+            
+            hideStatus();
+            showView('upload');
+        };
+
+        const openEditIngredients = () => {
+            // FIXED: Added proper dark mode text colors for edit modal
+            ui.editIngredientsContainer.innerHTML = detectedIngredients.map((ingredient, index) => `
+                <div class="manual-input-item">
+                    <input type="text" value="${ingredient}" class="edit-ingredient-input text-gray-700 dark:text-gray-200 dark:bg-gray-700" data-index="${index}">
+                    <button type="button" class="remove-edit-ingredient text-red-500 hover:text-red-700">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                        </svg>
+                    </button>
+                </div>
+            `).join('');
+            
+            ui.editIngredientsModal.classList.remove('hidden');
+        };
+
+        const saveEditedIngredients = () => {
+            const inputs = ui.editIngredientsContainer.querySelectorAll('.edit-ingredient-input');
+            const newIngredients = [];
+            
+            inputs.forEach(input => {
+                const value = input.value.trim();
+                if (value) {
+                    newIngredients.push(value);
+                }
+            });
+            
+            if (newIngredients.length === 0) {
+                setStatus("Please keep at least one ingredient.", 'error');
+                return;
+            }
+            
+            detectedIngredients = newIngredients;
+            displayIngredientsWithCheckboxes(newIngredients);
+            ui.editIngredientsModal.classList.add('hidden');
+            setStatus("Ingredients updated successfully!", 'success');
+        };
+
+        // --- Initial Setup and Listeners ---
+
+        window.onload = async () => {
+            showView('upload');
+            
+            // Set up event listeners
+            ui.imageInput.addEventListener('change', previewImage);
+            ui.processBtn.addEventListener('click', handleProcessImage);
+            ui.useManualBtn.addEventListener('click', handleManualInput);
+            ui.generateRecipeBtn.addEventListener('click', handleGenerateRecipe);
+            ui.donateFoodBtn.addEventListener('click', handleDonateFood);
+            ui.resetBtn.addEventListener('click', handleReset);
+            ui.addIngredientBtn.addEventListener('click', addManualInputField);
+            ui.editIngredientsBtn.addEventListener('click', openEditIngredients);
+            ui.addNewIngredientBtn.addEventListener('click', () => {
+                const newInput = document.createElement('div');
+                newInput.className = 'manual-input-item';
+                newInput.innerHTML = `
+                    <input type="text" placeholder="New ingredient" class="edit-ingredient-input text-gray-700 dark:text-gray-200 dark:bg-gray-700">
+                    <button type="button" class="remove-edit-ingredient text-red-500 hover:text-red-700">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                        </svg>
+                    </button>
+                `;
+                ui.editIngredientsContainer.appendChild(newInput);
+            });
+            ui.cancelEditBtn.addEventListener('click', () => {
+                ui.editIngredientsModal.classList.add('hidden');
+            });
+            ui.saveIngredientsBtn.addEventListener('click', saveEditedIngredients);
+            ui.cancelDonationBtn.addEventListener('click', () => {
+                ui.donationModal.classList.add('hidden');
+            });
+            ui.settingsButton.addEventListener('click', openSettings);
+            ui.closeSettings.addEventListener('click', closeSettings);
+            ui.darkModeToggle.addEventListener('change', toggleDarkMode);
+
+            // Set auth status
+            console.log("Application initialized successfully");
+        };
+    </script>
+</body>
+</html>
